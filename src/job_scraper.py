@@ -5,6 +5,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterable, List, Optional, Set
 from urllib.parse import urljoin, urlparse
 
@@ -326,6 +327,47 @@ def write_rows(rows: List[JobRow], output_path: str, fmt: str) -> None:
             writer.writerow([row.job_title, row.company_name, row.technical_skills])
 
 
+def derive_site_name(url: str) -> str:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return "website"
+
+    parts = [p for p in host.split(".") if p and p != "www"]
+    if not parts:
+        return "website"
+    if len(parts) == 1:
+        base = parts[0]
+    else:
+        # Heuristic for common second-level TLDs like co.uk / com.au.
+        suffix2 = ".".join(parts[-2:])
+        if suffix2 in {"co.uk", "com.au", "co.in"} and len(parts) >= 3:
+            base = parts[-3]
+        else:
+            base = parts[-2]
+
+    slug = re.sub(r"[^a-z0-9]+", "_", base).strip("_")
+    return slug or "website"
+
+
+def resolve_output_path(url: str, output_arg: str, fmt: str) -> Path:
+    scrapes_dir = Path("scrapes")
+
+    if not output_arg:
+        filename = f"{derive_site_name(url)}_jobs.{fmt}"
+        output_path = scrapes_dir / filename
+    else:
+        output_path = Path(output_arg)
+        # Keep ad-hoc filenames grouped under scrapes/.
+        if output_path.parent == Path("."):
+            output_path = scrapes_dir / output_path
+        if output_path.suffix == "":
+            output_path = output_path.with_suffix(f".{fmt}")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    return output_path
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="Scrape jobs from a listing URL into CSV/TSV."
@@ -334,8 +376,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "-o",
         "--output",
-        default="jobs.csv",
-        help="Output file path (default: jobs.csv)",
+        default="",
+        help=(
+            "Output file path. If omitted, saves to scrapes/<websitename>_jobs.<format>. "
+            "If a bare filename is given, it is saved under scrapes/."
+        ),
     )
     p.add_argument(
         "--format",
@@ -359,6 +404,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    output_path = resolve_output_path(args.url, args.output, args.format)
 
     try:
         rows = scrape_listing_page(args.url, args.company, args.max_jobs)
@@ -376,8 +422,8 @@ def main() -> int:
         print("No jobs found. The page may require JavaScript rendering or blocks scraping.")
         return 2
 
-    write_rows(rows, args.output, args.format)
-    print(f"Saved {len(rows)} jobs to {args.output}")
+    write_rows(rows, str(output_path), args.format)
+    print(f"Saved {len(rows)} jobs to {output_path}")
     return 0
 
 

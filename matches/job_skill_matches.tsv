@@ -1,0 +1,18 @@
+User ID	Job Title	Company Name	Required Skills	Matched Skills	Missing Skills	Skill Gap Score
+user_1	Software Engineer	Unknown	aws, docker, python, sql	aws, docker, python, sql		1.000
+user_4	Machine Learning Engineer	Unknown	python, pytorch	python, pytorch		1.000
+user_2	Software Engineer	Unknown	aws, docker, python, sql	aws, docker, sql	python	0.750
+user_7	Software Engineer	Unknown	aws, docker, python, sql	aws, docker, python	sql	0.750
+user_1	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	docker, git, sql	postgresql, ruby	0.600
+user_5	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	docker, git, sql	postgresql, ruby	0.600
+user_4	Software Engineer	Unknown	aws, docker, python, sql	python, sql	aws, docker	0.500
+user_5	Software Engineer	Unknown	aws, docker, python, sql	docker, sql	aws, python	0.500
+user_1	Machine Learning Engineer	Unknown	python, pytorch	python	pytorch	0.500
+user_7	Machine Learning Engineer	Unknown	python, pytorch	python	pytorch	0.500
+user_2	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	docker, sql	git, postgresql, ruby	0.400
+user_7	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	docker, postgresql	git, ruby, sql	0.400
+user_3	Software Engineer	Unknown	aws, docker, python, sql	aws	docker, python, sql	0.250
+user_3	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	git	docker, postgresql, ruby, sql	0.200
+user_4	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	sql	docker, git, postgresql, ruby	0.200
+user_6	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	git	docker, postgresql, ruby, sql	0.200
+user_8	Backend Developer	Unknown	docker, git, postgresql, ruby, sql	git	docker, postgresql, ruby, sql	0.200
